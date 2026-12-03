@@ -45,9 +45,9 @@ GameObject:
   - component: {fileID: 4297932927454135995}
   - component: {fileID: 3521212122831862709}
   - component: {fileID: 1233031995597909655}
-  - component: {fileID: 8074984269551069772}
   - component: {fileID: 899767092566618921}
   - component: {fileID: 4413363510957461595}
+  - component: {fileID: 53669302465135882}
   m_Layer: 0
   m_Name: Slime
   m_TagString: Enemy
@@ -73,7 +73,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8328761605447136832
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -130,6 +130,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!95 &5738657416083055297
 Animator:
   serializedVersion: 7
@@ -261,34 +262,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.52591515, y: 0.11924243}
   m_EdgeRadius: 0
---- !u!114 &8074984269551069772
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5293346278305067948}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 007499527ccd81d4e9cb00cfaac41d95, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  contactDamage: 1
-  patrolMode: 0
-  moveSpeed: 3
-  leftLimit: 0
-  rightLimit: 0
-  isMovingRight: 1
-  patrolPoints: []
-  currentWaypoint: 0
-  pointStopThreshold: 0.2
-  detectionPoint: {fileID: 7548254974191893389}
-  wallCheckDistance: 0.2
-  floorCheckDistance: 0.5
-  whatIsGround:
-    serializedVersion: 2
-    m_Bits: 64
-  turnCooldown: 0.2
 --- !u!114 &899767092566618921
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -315,3 +288,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 2
   currentHealth: 0
+--- !u!114 &53669302465135882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5293346278305067948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 007499527ccd81d4e9cb00cfaac41d95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeController
+  contactDamage: 1
+  moveSpeed: 2
+  invulnerabilityDuration: 0.5
+  blinkInterval: 0.08
+  patrolMode: 4
+  leftOffset: -2
+  rightOffset: 2
+  isMovingRight: 1
+  patrolPoints: []
+  currentWaypoint: 0
+  pointStopThreshold: 0.2
+  detectionPoint: {fileID: 0}
+  wallCheckDistance: 0.2
+  floorCheckDistance: 0.5
+  whatIsGround:
+    serializedVersion: 2
+    m_Bits: 0
+  turnCooldown: 0.2
+  _minScaleRatio: 0.4
+  _separationDuration: 0.4
+  _separationCooldown: 0.65
+  _separationSpeed: 2.5

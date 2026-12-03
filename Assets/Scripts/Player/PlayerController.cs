@@ -43,6 +43,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float knockBackForce = 8f;
 
     public bool stopInput;
+    public bool EncounterLocked { get; private set; }
+    private float _launchRemaining;
+    private float _launchX;
+    public bool IsBeingLaunched => _launchRemaining > 0f;
 
     private Rigidbody2D rb;
     private PlayerInputHandler input;
@@ -59,6 +63,14 @@ public class PlayerController : MonoBehaviour
     private float knockBackCounter;
     private float knockBackDirection;
 
+    private void OnDisable()
+    {
+        
+        _launchRemaining = 0f;
+        knockBackCounter = 0f;
+    }
+
+
     private void Awake()
     {
         Instance = this;
@@ -69,6 +81,8 @@ public class PlayerController : MonoBehaviour
         audioHandler = GetComponent<PlayerAudioHandler>();
         sr = GetComponent<SpriteRenderer>();
     }
+  
+
 
     private void Update()
     {
@@ -85,19 +99,54 @@ public class PlayerController : MonoBehaviour
 
         CheckStomp();
 
-        if (knockBackCounter > 0)
+        if (stopInput || EncounterLocked)
+        {
+            _launchRemaining = 0f;
+            HandleMovement();
+        }
+        else if (knockBackCounter > 0)
         {
             HandleKnockback();
+        }
+        else if (_launchRemaining > 0f)
+        {
+            _launchRemaining -= Time.fixedDeltaTime;
+            rb.linearVelocity = new Vector2(_launchX, rb.linearVelocity.y);
         }
         else
         {
             HandleMovement();
         }
     }
+    public void Launch(Vector2 velocity, float duration)
+    {
+        if (stopInput || EncounterLocked || !gameObject.activeInHierarchy) return;
+        _launchX = velocity.x;
+        _launchRemaining = Mathf.Max(duration, Time.fixedDeltaTime);
+        jumpBufferCounter = coyoteCounter = 0f;
+        rb.linearVelocity = velocity;
+        audioHandler.PlayJump();
+    }
+
+    public void ResetKnockback()
+    {
+        knockBackCounter = 0f;
+        _launchRemaining = 0f;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+    }
+
+    public void SetEncounterLocked(bool locked)
+    {
+        if (locked) _launchRemaining = 0f;
+        EncounterLocked = locked;
+        jumpBufferCounter = 0f;
+        coyoteCounter = 0f;
+        if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+    }
 
     private void HandleMovement()
     {
-        if (stopInput)
+        if (stopInput || EncounterLocked)
         {
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             return;
@@ -113,7 +162,7 @@ public class PlayerController : MonoBehaviour
 
     private void HandleJumpInput()
     {
-        if (stopInput)
+        if (stopInput || EncounterLocked || IsBeingLaunched)
             return;
 
         if (input.JumpStarted)
@@ -185,6 +234,7 @@ public class PlayerController : MonoBehaviour
 
     private void CheckStomp()
     {
+        if (EncounterLocked) return;
         if (rb.linearVelocity.y >= -1f)
             return;
 
@@ -198,8 +248,7 @@ public class PlayerController : MonoBehaviour
         {
             if (hit.TryGetComponent(out EnemyController enemy))
             {
-                enemy.TakeDamage(1);
-                Bounce();
+                enemy.ResolveStomp(this);
                 break;
             }
         }
@@ -218,6 +267,7 @@ public class PlayerController : MonoBehaviour
 
     public void KnockBack(Vector3 sourcePosition)
     {
+        _launchRemaining = 0f;
         knockBackCounter = knockBackLength;
 
         knockBackDirection =

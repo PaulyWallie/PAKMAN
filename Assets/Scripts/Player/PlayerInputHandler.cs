@@ -11,6 +11,9 @@ public class PlayerInputHandler : MonoBehaviour
     public bool JumpStarted { get; private set; }
     public bool JumpCanceled { get; private set; }
 
+    public void EnableInput() => GetComponent<PlayerInput>().enabled = true;
+    public void DisableInput() => GetComponent<PlayerInput>().enabled = false;
+
     private void OnEnable()
     {
         GetComponent<PlayerInput>().onActionTriggered += HandleAction;

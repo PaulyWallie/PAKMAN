@@ -47,10 +47,17 @@ public class PlayerHealthController : MonoBehaviour
     {
         LevelManager.Instance.RespawnPlayer();
         health.Heal(health.maxHealth);
+
+        if(PlayerController.Instance != null)
+        {
+            PlayerController.Instance.ResetKnockback();
+        }
+
     }
 
     public void TakeDamage(int halfHearts = 1)
     {
+        if (PlayerController.Instance != null && PlayerController.Instance.EncounterLocked) return;
         health.TakeDamage(halfHearts);
     }
 

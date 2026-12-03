@@ -41,12 +41,12 @@ public static class PlayerProgress
         AbilityUnlocked = null;
     }
 
-    public static void ResetUpgrades(bool save = true)
+   /* public static void ResetUpgrades(bool save = true)
     {
         PlayerPrefs.DeleteKey(SaveKey);
         _data = null;
         if (save) PlayerPrefs.Save();
-    }
+    }*/
 
     public static bool IsCollected(string id) => Data.collectedUpgradeSkullIds.Contains(id);
 

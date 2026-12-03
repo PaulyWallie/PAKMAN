@@ -34,7 +34,13 @@ public class LevelManager : MonoBehaviour
     private readonly System.Collections.Generic.HashSet<Pickup> remainingSkulls = new System.Collections.Generic.HashSet<Pickup>();
     private bool isEnding;
 
-    public bool CanEndLevel => !requireSkulls || remainingSkulls.Count == 0;
+    public int TotalLevelSkulls { get; private set; }
+    [SerializeField] private bool requireBoss;
+    private bool bossDefeated;
+    public event System.Action PlayerDied;
+    public void SetBossDefeated(bool defeated) => bossDefeated = defeated;
+    public int CollectedLevelSkulls => TotalLevelSkulls - remainingSkulls.Count;
+    public bool CanEndLevel => (!requireSkulls || remainingSkulls.Count == 0) && (!requireBoss || bossDefeated);
 
     private void Awake()
     {
@@ -50,6 +56,7 @@ public class LevelManager : MonoBehaviour
                     remainingSkulls.Add(pickup);
             }
         }
+        TotalLevelSkulls = remainingSkulls.Count;
     }
 
     public void RegisterLevelSkullCollected(Pickup skull)
@@ -62,6 +69,7 @@ public class LevelManager : MonoBehaviour
         if (isRespawning || isGameOver || isEnding) return;
         CurrentLives = Mathf.Max(0, CurrentLives - 1);
         PlayerPrefs.SetInt("PlayerLives", CurrentLives);
+        PlayerDied?.Invoke();
         if (CurrentLives == 0)
         {
             isGameOver = true;

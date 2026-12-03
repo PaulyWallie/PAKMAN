@@ -1,46 +1,68 @@
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Base class for all enemies. Handles modular health, stomp detection, and patrol modes.
+/// Base class for all enemies. Patrols via EdgeDetection or Waypoints,
+/// chases briefly when the player is within close range, and returns to patrol.
 /// </summary>
 [RequireComponent(typeof(Collider2D), typeof(Health))]
 public class EnemyController : MonoBehaviour
 {
-    public enum PatrolMode { Linear, Waypoints, EdgeDetection, ChasePlayer, None }
+    public enum PatrolMode { EdgeDetection, Waypoints }
+
+    [System.Serializable]
+    public class BackAndForthSettings
+    {
+        public bool isMovingRight = true;
+        public Transform detectionPoint;
+        public float wallCheckDistance = 0.2f;
+        public float floorCheckDistance = 0.5f;
+        public LayerMask whatIsGround;
+        public float turnCooldown = 0.2f;
+    }
+
+    [System.Serializable]
+    public class WaypointSettings
+    {
+        public Vector3[] patrolPoints;
+        public int currentWaypoint;
+        public float pointStopThreshold = 0.2f;
+    }
 
     [Header("Base Settings")]
     public int contactDamage = 1;
     public float moveSpeed = 2f;
+    public PatrolMode patrolMode = PatrolMode.EdgeDetection;
 
-    [Header("Patrol Configuration")]
-    public PatrolMode patrolMode = PatrolMode.None;
+    [Header("Close-Range Chase (Danger Zone)")]
+    [Tooltip("How close the player must be (in Unity units/meters) to trigger a chase. Set to 0 to disable.")]
+    public float chaseDistance = 1f;
+    [Tooltip("Speed boost while chasing the player.")]
+    public float chaseSpeedMultiplier = 1.35f;
 
-    [Header("Linear Settings (Manual Limits)")]
-    [Tooltip("Distance to the left of the spawn point (relative).")]
-    public float leftOffset = -2f;
-    [Tooltip("Distance to the right of the spawn point (relative).")]
-    public float rightOffset = 2f;
-    public bool isMovingRight = true;
-    protected float spawnX;
+    [Header("Hit Invulnerability & Flash")]
+    [SerializeField] protected float invulnerabilityDuration = 0.5f;
+    [SerializeField] protected float blinkInterval = 0.08f;
 
-    [Header("Waypoint Settings")]
-    public Vector3[] patrolPoints;
-    public int currentWaypoint;
-    public float pointStopThreshold = 0.2f;
+    [Header("Patrol Settings")]
+    public BackAndForthSettings backAndForthSettings = new BackAndForthSettings();
+    public WaypointSettings waypointSettings = new WaypointSettings();
 
-    [Header("Edge & Wall Detection (Parascope)")]
-    public Transform detectionPoint;
-    public float wallCheckDistance = 0.2f;
-    public float floorCheckDistance = 0.5f;
-    public LayerMask whatIsGround;
-    public float turnCooldown = 0.2f;
     protected float turnTimer;
-
     protected bool isDead;
+    protected bool isInvulnerable;
     protected Collider2D enemyCollider;
     protected Health health;
     protected Rigidbody2D rb;
     protected SpriteRenderer sr;
+    private Coroutine _invulnerabilityRoutine;
+
+    // Keeps SlimeController working without changes
+    public bool isMovingRight
+    {
+        get => backAndForthSettings.isMovingRight;
+        set => backAndForthSettings.isMovingRight = value;
+    }
 
     protected virtual void Awake()
     {
@@ -48,18 +70,20 @@ public class EnemyController : MonoBehaviour
         health = GetComponent<Health>();
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
-        
-        spawnX = transform.position.x;
+        if (sr == null) sr = GetComponentInChildren<SpriteRenderer>();
 
-        // Setup initial waypoint if empty and using Waypoints mode
-        if (patrolMode == PatrolMode.Waypoints && (patrolPoints == null || patrolPoints.Length == 0))
+        if (patrolMode == PatrolMode.Waypoints &&
+            (waypointSettings.patrolPoints == null || waypointSettings.patrolPoints.Length == 0))
         {
-            patrolPoints = new Vector3[] { transform.position };
+            waypointSettings.patrolPoints = new Vector3[] { transform.position };
         }
     }
 
     protected virtual void OnEnable()
     {
+        isInvulnerable = false;
+        if (sr != null) sr.enabled = true;
+
         if (health != null)
         {
             health.OnDeath += Die;
@@ -68,6 +92,14 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void OnDisable()
     {
+        if (_invulnerabilityRoutine != null)
+        {
+            StopCoroutine(_invulnerabilityRoutine);
+            _invulnerabilityRoutine = null;
+        }
+        isInvulnerable = false;
+        if (sr != null) sr.enabled = true;
+
         if (health != null)
         {
             health.OnDeath -= Die;
@@ -81,55 +113,107 @@ public class EnemyController : MonoBehaviour
         if (turnTimer > 0)
             turnTimer -= Time.deltaTime;
 
-        switch (patrolMode)
+        if (ShouldChasePlayer())
         {
-            case PatrolMode.Linear:
-                HandleLinearPatrol();
-                break;
-            case PatrolMode.Waypoints:
-                HandleWaypointPatrol();
-                break;
-            case PatrolMode.EdgeDetection:
-                HandleEdgeDetectionPatrol();
-                break;
-            case PatrolMode.ChasePlayer:
-                HandleChasePlayerPatrol();
-                break;
+            HandleCloseChase();
+            return;
+        }
+
+        if (patrolMode == PatrolMode.EdgeDetection)
+        {
+            HandleEdgeDetectionPatrol();
+        }
+        else if (patrolMode == PatrolMode.Waypoints)
+        {
+            HandleWaypointPatrol();
         }
     }
 
-    protected virtual void HandleChasePlayerPatrol()
+    protected virtual bool ShouldChasePlayer()
     {
-        if (PlayerController.Instance == null) return;
+        if (chaseDistance <= 0f || PlayerController.Instance == null) return false;
+        if (PlayerController.Instance.EncounterLocked) return false;
 
-        Vector3 targetPos = PlayerController.Instance.transform.position;
-        Vector2 direction = (targetPos - transform.position).normalized;
-        
-        if (rb != null)
+        Vector2 toPlayer = PlayerController.Instance.transform.position - transform.position;
+        return toPlayer.sqrMagnitude <= chaseDistance * chaseDistance;
+    }
+
+    protected virtual void HandleCloseChase()
+    {
+        Vector2 toPlayer = PlayerController.Instance.transform.position - transform.position;
+        float chaseSpeed = moveSpeed * chaseSpeedMultiplier;
+
+        // Ground enemies chase horizontally while respecting ledges and walls
+        if (patrolMode == PatrolMode.EdgeDetection)
         {
-            if (rb.bodyType == RigidbodyType2D.Dynamic && rb.gravityScale > 0)
+            if (Mathf.Abs(toPlayer.x) > 0.05f)
             {
-                rb.linearVelocity = new Vector2(direction.x * moveSpeed, rb.linearVelocity.y);
+                bool wantRight = toPlayer.x > 0f;
+                if (wantRight != backAndForthSettings.isMovingRight)
+                {
+                    Flip();
+                }
             }
-            else
+
+            // Stop at platform edges/walls instead of walking off a cliff
+            if (backAndForthSettings.detectionPoint != null && IsBlockedAhead())
             {
-                rb.linearVelocity = direction * moveSpeed;
+                if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+                UpdateVisuals();
+                return;
             }
+
+            float velocityX = backAndForthSettings.isMovingRight ? chaseSpeed : -chaseSpeed;
+            if (rb != null) rb.linearVelocity = new Vector2(velocityX, rb.linearVelocity.y);
+        }
+        else
+        {
+            // Flying enemies chase directly in 2D toward the player
+            Vector2 direction = toPlayer.normalized;
+            if (rb != null) rb.linearVelocity = direction * chaseSpeed;
         }
 
         UpdateVisuals();
     }
 
-    protected virtual void HandleLinearPatrol()
+    private bool IsBlockedAhead()
     {
-        float velocityX = isMovingRight ? moveSpeed : -moveSpeed;
+        if (backAndForthSettings.detectionPoint == null) return false;
+
+        Vector2 forwardDir = backAndForthSettings.isMovingRight ? Vector2.right : Vector2.left;
+
+        bool prevQueries = Physics2D.queriesStartInColliders;
+        Physics2D.queriesStartInColliders = false;
+
+        RaycastHit2D wallHit = Physics2D.Raycast(
+            backAndForthSettings.detectionPoint.position,
+            forwardDir,
+            backAndForthSettings.wallCheckDistance,
+            backAndForthSettings.whatIsGround);
+
+        RaycastHit2D floorHit = Physics2D.Raycast(
+            backAndForthSettings.detectionPoint.position,
+            Vector2.down,
+            backAndForthSettings.floorCheckDistance,
+            backAndForthSettings.whatIsGround);
+
+        Physics2D.queriesStartInColliders = prevQueries;
+
+        return wallHit.collider != null || floorHit.collider == null;
+    }
+
+    protected virtual void HandleEdgeDetectionPatrol()
+    {
+        float velocityX = backAndForthSettings.isMovingRight ? moveSpeed : -moveSpeed;
         if (rb != null) rb.linearVelocity = new Vector2(velocityX, rb.linearVelocity.y);
 
-        if (isMovingRight && transform.position.x >= spawnX + rightOffset)
+        if (turnTimer > 0 || backAndForthSettings.detectionPoint == null)
         {
-            Flip();
+            UpdateVisuals();
+            return;
         }
-        else if (!isMovingRight && transform.position.x <= spawnX + leftOffset)
+
+        if (IsBlockedAhead())
         {
             Flip();
         }
@@ -139,60 +223,26 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void HandleWaypointPatrol()
     {
-        if (patrolPoints == null || patrolPoints.Length == 0) return;
+        var points = waypointSettings.patrolPoints;
+        if (points == null || points.Length == 0) return;
 
-        Vector3 targetPoint = patrolPoints[currentWaypoint];
-        Vector3 diff = targetPoint - transform.position;
-        Vector2 direction = new Vector2(diff.x, diff.y);
-        float distance = direction.magnitude;
+        Vector3 targetPoint = points[waypointSettings.currentWaypoint];
+        Vector2 direction = (Vector2)(targetPoint - transform.position);
 
-        if (distance < pointStopThreshold)
+        if (direction.magnitude < waypointSettings.pointStopThreshold)
         {
-            currentWaypoint++;
-            if (currentWaypoint >= patrolPoints.Length)
-            {
-                currentWaypoint = 0;
-            }
+            waypointSettings.currentWaypoint = (waypointSettings.currentWaypoint + 1) % points.Length;
             return;
         }
 
         Vector2 velocity = direction.normalized * moveSpeed;
-        
+
         if (rb != null)
         {
             if (rb.bodyType == RigidbodyType2D.Dynamic && rb.gravityScale > 0)
-            {
                 rb.linearVelocity = new Vector2(velocity.x, rb.linearVelocity.y);
-            }
             else
-            {
                 rb.linearVelocity = velocity;
-            }
-        }
-
-        UpdateVisuals();
-    }
-
-    protected virtual void HandleEdgeDetectionPatrol()
-    {
-        float velocityX = isMovingRight ? moveSpeed : -moveSpeed;
-        if (rb != null) rb.linearVelocity = new Vector2(velocityX, rb.linearVelocity.y);
-
-        if (turnTimer > 0)
-        {
-            UpdateVisuals();
-            return;
-        }
-
-        if (detectionPoint == null) return;
-
-        Vector2 forwardDir = isMovingRight ? Vector2.right : Vector2.left;
-        RaycastHit2D wallHit = Physics2D.Raycast(detectionPoint.position, forwardDir, wallCheckDistance, whatIsGround);
-        RaycastHit2D floorHit = Physics2D.Raycast(detectionPoint.position, Vector2.down, floorCheckDistance, whatIsGround);
-
-        if (wallHit.collider != null || floorHit.collider == null)
-        {
-            Flip();
         }
 
         UpdateVisuals();
@@ -200,14 +250,15 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void Flip()
     {
-        isMovingRight = !isMovingRight;
-        turnTimer = turnCooldown;
+        backAndForthSettings.isMovingRight = !backAndForthSettings.isMovingRight;
+        turnTimer = backAndForthSettings.turnCooldown;
 
         if (rb != null) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
 
-        if (detectionPoint != null)
+        if (backAndForthSettings.detectionPoint != null)
         {
-            detectionPoint.localPosition = new Vector3(-detectionPoint.localPosition.x, detectionPoint.localPosition.y, 0);
+            Vector3 pos = backAndForthSettings.detectionPoint.localPosition;
+            backAndForthSettings.detectionPoint.localPosition = new Vector3(-pos.x, pos.y, pos.z);
         }
     }
 
@@ -219,36 +270,66 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    private void OnCollisionEnter2D(Collision2D collision)
+    protected virtual bool CanDealContactDamage => !isInvulnerable;
+
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
     {
-        if (isDead) return;
+        if (isDead || !CanDealContactDamage) return;
         if (!collision.collider.CompareTag("Player")) return;
 
-        // Skip damage if the hit came from above (Player handles stomp)
         foreach (ContactPoint2D contact in collision.contacts)
         {
-            if (contact.normal.y > 0.7f)
-            {
-                return;
-            }
+            if (contact.normal.y > 0.7f) return;
         }
 
         DamagePlayer();
     }
 
-    public void TakeDamage(int damage)
+    public virtual void ResolveStomp(PlayerController player)
     {
-        if (isDead) return;
+        if (isDead || isInvulnerable) return;
+
+        TakeDamage(1);
+        if (player != null) player.Bounce();
+    }
+
+    public virtual void TakeDamage(int damage)
+    {
+        if (isDead || isInvulnerable || damage <= 0) return;
+
         health.TakeDamage(damage);
+
+        if (!isDead && invulnerabilityDuration > 0f)
+        {
+            if (_invulnerabilityRoutine != null) StopCoroutine(_invulnerabilityRoutine);
+            _invulnerabilityRoutine = StartCoroutine(InvulnerabilityFlashRoutine());
+        }
+    }
+
+    private IEnumerator InvulnerabilityFlashRoutine()
+    {
+        isInvulnerable = true;
+        float endTime = Time.time + invulnerabilityDuration;
+
+        while (Time.time < endTime && !isDead)
+        {
+            if (sr != null) sr.enabled = !sr.enabled;
+            yield return new WaitForSeconds(Mathf.Max(0.02f, blinkInterval));
+        }
+
+        if (sr != null) sr.enabled = true;
+        isInvulnerable = false;
+        _invulnerabilityRoutine = null;
     }
 
     private void DamagePlayer()
     {
-        if (PlayerHealthController.instance != null)
-            PlayerHealthController.instance.TakeDamage(contactDamage);
-        
+        if (PlayerController.Instance != null && PlayerController.Instance.EncounterLocked) return;
+
         if (PlayerController.Instance != null)
             PlayerController.Instance.KnockBack(transform.position);
+        if (PlayerHealthController.instance != null)
+            PlayerHealthController.instance.TakeDamage(contactDamage);
     }
 
     protected virtual void Die()
@@ -263,35 +344,34 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void OnDrawGizmos()
     {
-        if (patrolMode == PatrolMode.Linear)
+        if (chaseDistance > 0f)
         {
-            Gizmos.color = Color.yellow;
-            float currentX = Application.isPlaying ? spawnX : transform.position.x;
-            Vector3 leftPos = new Vector3(currentX + leftOffset, transform.position.y, transform.position.z);
-            Vector3 rightPos = new Vector3(currentX + rightOffset, transform.position.y, transform.position.z);
-            Gizmos.DrawLine(leftPos, rightPos);
-            Gizmos.DrawWireCube(leftPos, new Vector3(0.2f, 0.5f, 0));
-            Gizmos.DrawWireCube(rightPos, new Vector3(0.2f, 0.5f, 0));
+            Gizmos.color = new Color(1f, 0.4f, 0f, 0.6f);
+            Gizmos.DrawWireSphere(transform.position, chaseDistance);
         }
-        else if (patrolMode == PatrolMode.Waypoints && patrolPoints != null && patrolPoints.Length > 0)
+
+        if (patrolMode == PatrolMode.Waypoints && waypointSettings != null &&
+            waypointSettings.patrolPoints != null && waypointSettings.patrolPoints.Length > 0)
         {
             Gizmos.color = Color.cyan;
-            for (int i = 0; i < patrolPoints.Length; i++)
+            for (int i = 0; i < waypointSettings.patrolPoints.Length; i++)
             {
-                Gizmos.DrawWireSphere(patrolPoints[i], 0.2f);
-                int next = (i + 1) % patrolPoints.Length;
-                Gizmos.DrawLine(patrolPoints[i], patrolPoints[next]);
+                Gizmos.DrawWireSphere(waypointSettings.patrolPoints[i], 0.2f);
+                int next = (i + 1) % waypointSettings.patrolPoints.Length;
+                Gizmos.DrawLine(waypointSettings.patrolPoints[i], waypointSettings.patrolPoints[next]);
             }
         }
-        
-        if (patrolMode == PatrolMode.EdgeDetection && detectionPoint != null)
+
+        if (patrolMode == PatrolMode.EdgeDetection && backAndForthSettings != null &&
+            backAndForthSettings.detectionPoint != null)
         {
             Gizmos.color = Color.red;
-            Vector2 forwardDir = isMovingRight ? Vector2.right : Vector2.left;
-            Gizmos.DrawLine(detectionPoint.position, (Vector2)detectionPoint.position + forwardDir * wallCheckDistance);
+            Vector2 forwardDir = backAndForthSettings.isMovingRight ? Vector2.right : Vector2.left;
+            Gizmos.DrawLine(backAndForthSettings.detectionPoint.position,
+                (Vector2)backAndForthSettings.detectionPoint.position + forwardDir * backAndForthSettings.wallCheckDistance);
             Gizmos.color = Color.blue;
-            Gizmos.DrawLine(detectionPoint.position, (Vector2)detectionPoint.position + Vector2.down * floorCheckDistance);
+            Gizmos.DrawLine(backAndForthSettings.detectionPoint.position,
+                (Vector2)backAndForthSettings.detectionPoint.position + Vector2.down * backAndForthSettings.floorCheckDistance);
         }
     }
 }
-

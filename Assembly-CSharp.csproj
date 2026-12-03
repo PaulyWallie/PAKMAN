@@ -73,7 +73,6 @@
     <Compile Include="Assets\Scripts\Interactables\CheckpointController.cs" />
     <Compile Include="Assets\Scripts\Core\DamagePlayer.cs" />
     <Compile Include="Assets\Scripts\Environment\DestroyOverTime.cs" />
-    <Compile Include="Assets\Scripts\Enemy\BatController.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAudioHandler.cs" />
     <Compile Include="Assets\Scripts\Audio\AudioManager.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAnimationHandler.cs" />
@@ -81,7 +80,9 @@
     <Compile Include="Assets\Scripts\Interactables\Checkpoint.cs" />
     <Compile Include="Assets\Scripts\UI\LevelSelect.cs" />
     <Compile Include="Assets\Scripts\Core\Health.cs" />
+    <Compile Include="Assets\Scripts\Enemy\BossBase.cs" />
     <Compile Include="Assets\Scripts\UI\FadeIn.cs" />
+    <Compile Include="Assets\Scripts\Enemy\BossSlimeController.cs" />
     <Compile Include="Assets\Scripts\Environment\MovingObject.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerHealthController.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerInputHandler.cs" />
@@ -1515,10 +1516,6 @@
       <HintPath>Library\ScriptAssemblies\Unity.2D.PixelPerfect.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Unity.PlasticSCM.Editor">
-      <HintPath>Library\ScriptAssemblies\Unity.PlasticSCM.Editor.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="Unity.VisualScripting.Core">
       <HintPath>Library\ScriptAssemblies\Unity.VisualScripting.Core.dll</HintPath>
       <Private>False</Private>
@@ -1553,10 +1550,6 @@
     </Reference>
     <Reference Include="Unity.AI.Assistant.Runtime">
       <HintPath>Library\ScriptAssemblies\Unity.AI.Assistant.Runtime.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Unity.PlasticSCM.Editor.Assistant">
-      <HintPath>Library\ScriptAssemblies\Unity.PlasticSCM.Editor.Assistant.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.2D.Tilemap.Extras">

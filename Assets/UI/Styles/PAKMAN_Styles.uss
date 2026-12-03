@@ -21,17 +21,32 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
 
 .hud-root {
     flex-grow: 1;
-    width: 100%;
-    height: 100%;
     padding: 20px;
-    flex-direction: row;
-    justify-content: space-between;
 }
 
-.hud-stat-container {
+.hud-top-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.hud-counter {
     flex-direction: row;
     align-items: center;
-    margin-bottom: 10px;
+}
+
+.hud-counter-icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+}
+
+.menu-hidden {
+    display: none;
+}
+
+.hud-root .hud-label {
+    margin: 0;
 }
 
 .hud-label {
@@ -109,9 +124,11 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
 .lives-container {
     flex-direction: row;
     align-items: center;
+    align-self: flex-start;
+    margin-top: auto;
 }
 
-.player-lives-icon {
+.player-lives-icon{
     width: 24px;
     height: 48px;
     margin-right: 8px;
@@ -119,6 +136,8 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
 
 .heart-container {
     flex-direction: row;
+    align-self: flex-start;
+    margin-top: 10px;
 }
 
 .heart-slot {

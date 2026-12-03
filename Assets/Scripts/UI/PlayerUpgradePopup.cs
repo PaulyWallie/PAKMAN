@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 public class PlayerUpgradePopup : MonoBehaviour
 {
-    [SerializeField] private UIDocument _hudDocument;
+    [SerializeField] private PanelRenderer _hudRenderer;
     [SerializeField] private SpriteRenderer _playerRenderer;
     [SerializeField] private Camera _gameplayCamera;
     [SerializeField] private float _duration = 0.5f;
@@ -15,6 +15,7 @@ public class PlayerUpgradePopup : MonoBehaviour
     private void OnEnable()
     {
         PlayerProgress.AbilityUnlocked += Show;
+        BindLabel();
     }
 
     private void Start()
@@ -28,6 +29,7 @@ public class PlayerUpgradePopup : MonoBehaviour
     private void OnDisable()
     {
         PlayerProgress.AbilityUnlocked -= Show;
+        //if (_hudRenderer != null) _hudRenderer.UnregisterUIReloadCallback(OnHUDReload);
         _showing = false;
         if (_label != null) _label.AddToClassList("upgrade-popup-hidden");
         _label = null;
@@ -35,8 +37,16 @@ public class PlayerUpgradePopup : MonoBehaviour
 
     private void BindLabel()
     {
-        if (_hudDocument != null)
-            _label = _hudDocument.rootVisualElement.Q<Label>("upgradeUnlockedLabel");
+        if (_hudRenderer != null)
+        {
+            //_hudRenderer.UnregisterUIReloadCallback(OnHUDReload);
+           // _hudRenderer.RegisterUIReloadCallback(OnHUDReload);
+        }
+    }
+
+    private void OnHUDReload(PanelRenderer renderer, VisualElement root)
+    {
+        _label = root?.Q<Label>("upgradeUnlockedLabel");
     }
 
     private void Show()
