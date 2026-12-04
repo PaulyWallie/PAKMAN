@@ -1,61 +1,140 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BossSlimeController : BossBase
 {
-    [Header("Slime Hop Settings")]
-    [SerializeField] private Transform leftPoint;
-    [SerializeField] private Transform rightPoint;
-    [SerializeField] private LayerMask groundLayer;
-    [SerializeField] private float hopForce = 6f;
-    [SerializeField] private float hopInterval = 1.2f;
+    [Header("Testing")]
+    [SerializeField] private bool startBattleOnStart = true;
 
-    private float nextHopTime;
-    private float moveDirection;
+    [Header("Size Scaling (Shrink on Hit / Grow on Heal)")]
+    [Tooltip("Smallest scale ratio when down to 1 HP (e.g., 0.5 = half original size).")]
+    [SerializeField] private float minScaleRatio = 0.5f;
 
-    protected override void OnBattleStarted()
+    [Header("Rage Speed-Up (Low HP)")]
+    [Tooltip("Speed multiplier when down to 1 HP (e.g., 1.75 = 75% faster).")]
+    [SerializeField] private float maxSpeedMultiplier = 1.75f;
+
+    [Header("Hit Turn Cooldown Scaling")]
+    [SerializeField] private float maxTurnCooldown = 1.0f;
+
+    [Header("Minion Slime Spawning")]
+    [SerializeField] private SlimeMinion minionPrefab;
+    [SerializeField] private int minionsPerHit = 2;
+    [SerializeField] private int maxActiveMinions = 4;
+    [SerializeField] private Vector2 launchVelocity = new Vector2(4.5f, 6f);
+    [SerializeField] private Vector2 spawnOffset = new Vector2(0f, 0.5f);
+
+    private int maxHealth;
+    private float baseMoveSpeed;
+    private float baseTurnCooldown;
+    private Vector3 initialScale;
+    private float _pendingHeal;
+    private readonly List<SlimeMinion> _activeMinions = new List<SlimeMinion>();
+
+    protected override void Awake()
     {
-        nextHopTime = Time.time + 0.3f;
+        base.Awake();
+        initialScale = transform.localScale;
+        baseMoveSpeed = moveSpeed;
+        baseTurnCooldown = edgeDetectionSeings.turnCooldown;
     }
 
-    protected override void OnRecoveredFromHurt()
+    private void Start()
     {
-        nextHopTime = Time.time + 0.4f;
-    }
-
-    protected override void HandleBossMovement()
-    {
-        // Flip sprite based on movement direction
-        if (sr != null && Mathf.Abs(rb.linearVelocity.x) > 0.1f)
-            sr.flipX = rb.linearVelocity.x > 0;
-    }
-
-    private void FixedUpdate()
-    {
-        if (State != BossState.Fighting || rb == null || PlayerController.Instance == null) return;
-
-        bool grounded = rb.linearVelocity.y <= 0.1f && Physics2D.Raycast(
-            new Vector2(enemyCollider.bounds.center.x, enemyCollider.bounds.min.y + 0.03f),
-            Vector2.down, 0.12f, groundLayer).collider != null;
-
-        if (grounded)
+        if (health != null)
         {
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-
-            if (Time.time < nextHopTime) return;
-
-            float toPlayerX = PlayerController.Instance.transform.position.x - transform.position.x;
-            moveDirection = Mathf.Sign(toPlayerX);
-            nextHopTime = Time.time + hopInterval;
-
-            rb.linearVelocity = new Vector2(moveDirection * moveSpeed, hopForce);
+            maxHealth = Mathf.Max(1, health.maxHealth);
         }
-        else
+
+        if (startBattleOnStart)
         {
-            // Keep inside arena bounds while airborne
-            if (leftPoint != null && enemyCollider.bounds.min.x <= leftPoint.position.x) moveDirection = 1f;
-            if (rightPoint != null && enemyCollider.bounds.max.x >= rightPoint.position.x) moveDirection = -1f;
-
-            rb.linearVelocity = new Vector2(moveDirection * moveSpeed, rb.linearVelocity.y);
+            BeginBattle();
         }
+    }
+
+    protected override void OnDamaged()
+    {
+        UpdateRageStats();
+        SpawnMinions();
+    }
+
+    private void SpawnMinions()
+    {
+        if (minionPrefab == null || isDead) return;
+
+        _activeMinions.RemoveAll(m => m == null);
+
+        for (int i = 0; i < minionsPerHit; i++)
+        {
+            if (_activeMinions.Count >= maxActiveMinions) break;
+
+            float dirX = (i % 2 == 0) ? -1f : 1f;
+            Vector3 spawnPos = transform.position + new Vector3(spawnOffset.x * dirX, spawnOffset.y, 0f);
+            Vector2 velocity = new Vector2(launchVelocity.x * dirX, launchVelocity.y);
+
+            SlimeMinion minion = Instantiate(minionPrefab, spawnPos, Quaternion.identity);
+            minion.Initialize(this, velocity, enemyCollider);
+            _activeMinions.Add(minion);
+        }
+    }
+
+    public void OnMinionRejoined(SlimeMinion minion, float healAmount)
+    {
+        UnregisterMinion(minion);
+
+        if (isDead || health == null || healAmount <= 0f) return;
+
+        if (health.currentHealth >= maxHealth)
+        {
+            _pendingHeal = 0f;
+            UpdateRageStats();
+            return;
+        }
+
+        _pendingHeal += healAmount;
+        int wholeHeal = Mathf.FloorToInt(_pendingHeal);
+
+        if (wholeHeal > 0)
+        {
+            _pendingHeal -= wholeHeal;
+            health.Heal(wholeHeal);
+        }
+
+        // Immediately updates visual size, speed, and turn cooldown—even on a 0.5f half-heal
+        UpdateRageStats();
+    }
+
+    public void UnregisterMinion(SlimeMinion minion)
+    {
+        _activeMinions.Remove(minion);
+    }
+
+    private void UpdateRageStats()
+    {
+        if (health == null || maxHealth <= 1) return;
+
+        float effectiveHealth = Mathf.Clamp(health.currentHealth + _pendingHeal, 1f, maxHealth);
+        float hpRatio = Mathf.Clamp01((effectiveHealth - 1f) / (maxHealth - 1f));
+        float rageProgress = 1f - hpRatio;
+
+        // Shrink when hurt, grow back up immediately on every minion rejoin
+        float scaleMultiplier = Mathf.Lerp(minScaleRatio, 1f, hpRatio);
+        transform.localScale = initialScale * scaleMultiplier;
+
+        // Speed up when hurt, slow back down when healed
+        moveSpeed = baseMoveSpeed * Mathf.Lerp(1f, maxSpeedMultiplier, rageProgress);
+        edgeDetectionSeings.turnCooldown = Mathf.Lerp(baseTurnCooldown, maxTurnCooldown, rageProgress);
+    }
+
+    protected override void OnDeath()
+    {
+        for (int i = _activeMinions.Count - 1; i >= 0; i--)
+        {
+            if (_activeMinions[i] != null)
+            {
+                Destroy(_activeMinions[i].gameObject);
+            }
+        }
+        _activeMinions.Clear();
     }
 }

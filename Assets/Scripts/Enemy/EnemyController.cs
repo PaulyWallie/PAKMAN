@@ -11,7 +11,7 @@ public class EnemyController : MonoBehaviour
     public enum PatrolMode { EdgeDetection, Waypoints }
 
     [System.Serializable]
-    public class BackAndForthSettings
+    public class EdgeDetectionSettings
     {
         public bool isMovingRight = true;
         public Transform detectionPoint;
@@ -45,7 +45,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] protected float blinkInterval = 0.08f;
 
     [Header("Patrol Settings")]
-    public BackAndForthSettings backAndForthSettings = new BackAndForthSettings();
+    public EdgeDetectionSettings edgeDetectionSeings = new EdgeDetectionSettings();
     public WaypointSettings waypointSettings = new WaypointSettings();
 
     protected float turnTimer;
@@ -60,8 +60,8 @@ public class EnemyController : MonoBehaviour
     // Keeps SlimeController working without changes
     public bool isMovingRight
     {
-        get => backAndForthSettings.isMovingRight;
-        set => backAndForthSettings.isMovingRight = value;
+        get => edgeDetectionSeings.isMovingRight;
+        set => edgeDetectionSeings.isMovingRight = value;
     }
 
     protected virtual void Awake()
@@ -149,21 +149,21 @@ public class EnemyController : MonoBehaviour
             if (Mathf.Abs(toPlayer.x) > 0.05f)
             {
                 bool wantRight = toPlayer.x > 0f;
-                if (wantRight != backAndForthSettings.isMovingRight)
+                if (wantRight != edgeDetectionSeings.isMovingRight)
                 {
                     Flip();
                 }
             }
 
             // Stop at platform edges/walls instead of walking off a cliff
-            if (backAndForthSettings.detectionPoint != null && IsBlockedAhead())
+            if (edgeDetectionSeings.detectionPoint != null && IsBlockedAhead())
             {
                 if (rb != null) rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
                 UpdateVisuals();
                 return;
             }
 
-            float velocityX = backAndForthSettings.isMovingRight ? chaseSpeed : -chaseSpeed;
+            float velocityX = edgeDetectionSeings.isMovingRight ? chaseSpeed : -chaseSpeed;
             if (rb != null) rb.linearVelocity = new Vector2(velocityX, rb.linearVelocity.y);
         }
         else
@@ -178,24 +178,24 @@ public class EnemyController : MonoBehaviour
 
     private bool IsBlockedAhead()
     {
-        if (backAndForthSettings.detectionPoint == null) return false;
+        if (edgeDetectionSeings.detectionPoint == null) return false;
 
-        Vector2 forwardDir = backAndForthSettings.isMovingRight ? Vector2.right : Vector2.left;
+        Vector2 forwardDir = edgeDetectionSeings.isMovingRight ? Vector2.right : Vector2.left;
 
         bool prevQueries = Physics2D.queriesStartInColliders;
         Physics2D.queriesStartInColliders = false;
 
         RaycastHit2D wallHit = Physics2D.Raycast(
-            backAndForthSettings.detectionPoint.position,
+            edgeDetectionSeings.detectionPoint.position,
             forwardDir,
-            backAndForthSettings.wallCheckDistance,
-            backAndForthSettings.whatIsGround);
+            edgeDetectionSeings.wallCheckDistance,
+            edgeDetectionSeings.whatIsGround);
 
         RaycastHit2D floorHit = Physics2D.Raycast(
-            backAndForthSettings.detectionPoint.position,
+            edgeDetectionSeings.detectionPoint.position,
             Vector2.down,
-            backAndForthSettings.floorCheckDistance,
-            backAndForthSettings.whatIsGround);
+            edgeDetectionSeings.floorCheckDistance,
+            edgeDetectionSeings.whatIsGround);
 
         Physics2D.queriesStartInColliders = prevQueries;
 
@@ -204,10 +204,10 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void HandleEdgeDetectionPatrol()
     {
-        float velocityX = backAndForthSettings.isMovingRight ? moveSpeed : -moveSpeed;
+        float velocityX = edgeDetectionSeings.isMovingRight ? moveSpeed : -moveSpeed;
         if (rb != null) rb.linearVelocity = new Vector2(velocityX, rb.linearVelocity.y);
 
-        if (turnTimer > 0 || backAndForthSettings.detectionPoint == null)
+        if (turnTimer > 0 || edgeDetectionSeings.detectionPoint == null)
         {
             UpdateVisuals();
             return;
@@ -250,15 +250,15 @@ public class EnemyController : MonoBehaviour
 
     protected virtual void Flip()
     {
-        backAndForthSettings.isMovingRight = !backAndForthSettings.isMovingRight;
-        turnTimer = backAndForthSettings.turnCooldown;
+        edgeDetectionSeings.isMovingRight = !edgeDetectionSeings.isMovingRight;
+        turnTimer = edgeDetectionSeings.turnCooldown;
 
         if (rb != null) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
 
-        if (backAndForthSettings.detectionPoint != null)
+        if (edgeDetectionSeings.detectionPoint != null)
         {
-            Vector3 pos = backAndForthSettings.detectionPoint.localPosition;
-            backAndForthSettings.detectionPoint.localPosition = new Vector3(-pos.x, pos.y, pos.z);
+            Vector3 pos = edgeDetectionSeings.detectionPoint.localPosition;
+            edgeDetectionSeings.detectionPoint.localPosition = new Vector3(-pos.x, pos.y, pos.z);
         }
     }
 
@@ -362,16 +362,16 @@ public class EnemyController : MonoBehaviour
             }
         }
 
-        if (patrolMode == PatrolMode.EdgeDetection && backAndForthSettings != null &&
-            backAndForthSettings.detectionPoint != null)
+        if (patrolMode == PatrolMode.EdgeDetection && edgeDetectionSeings != null &&
+            edgeDetectionSeings.detectionPoint != null)
         {
             Gizmos.color = Color.red;
-            Vector2 forwardDir = backAndForthSettings.isMovingRight ? Vector2.right : Vector2.left;
-            Gizmos.DrawLine(backAndForthSettings.detectionPoint.position,
-                (Vector2)backAndForthSettings.detectionPoint.position + forwardDir * backAndForthSettings.wallCheckDistance);
+            Vector2 forwardDir = edgeDetectionSeings.isMovingRight ? Vector2.right : Vector2.left;
+            Gizmos.DrawLine(edgeDetectionSeings.detectionPoint.position,
+                (Vector2)edgeDetectionSeings.detectionPoint.position + forwardDir * edgeDetectionSeings.wallCheckDistance);
             Gizmos.color = Color.blue;
-            Gizmos.DrawLine(backAndForthSettings.detectionPoint.position,
-                (Vector2)backAndForthSettings.detectionPoint.position + Vector2.down * backAndForthSettings.floorCheckDistance);
+            Gizmos.DrawLine(edgeDetectionSeings.detectionPoint.position,
+                (Vector2)edgeDetectionSeings.detectionPoint.position + Vector2.down * edgeDetectionSeings.floorCheckDistance);
         }
     }
 }

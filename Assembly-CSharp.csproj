@@ -80,6 +80,7 @@
     <Compile Include="Assets\Scripts\Interactables\Checkpoint.cs" />
     <Compile Include="Assets\Scripts\UI\LevelSelect.cs" />
     <Compile Include="Assets\Scripts\Core\Health.cs" />
+    <Compile Include="Assets\Scripts\Enemy\SlimeMinion.cs" />
     <Compile Include="Assets\Scripts\Enemy\BossBase.cs" />
     <Compile Include="Assets\Scripts\UI\FadeIn.cs" />
     <Compile Include="Assets\Scripts\Enemy\BossSlimeController.cs" />

@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(Animator))]
+
 public abstract class BossBase : EnemyController
 {
     public enum BossState { Waiting, Fighting, Hurt, Defeated }

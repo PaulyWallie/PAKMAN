@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &813606202616640870
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: patrolMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: chaseDistance
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: detectionPoint
+      value: 
+      objectReference: {fileID: 7172628300090347243}
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: whatIsGround.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: backAndForthSettings.isMovingRight
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: backAndForthSettings.detectionPoint
+      value: 
+      objectReference: {fileID: 7172628300090347243}
+    - target: {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: backAndForthSettings.whatIsGround.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 1233031995597909655, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_Size.x
+      value: 0.062633455
+      objectReference: {fileID: 0}
+    - target: {fileID: 1233031995597909655, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.4137301
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 39.89
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.32999992
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2258529173133305488, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4413363510957461595, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: maxHealth
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4460173998162174249, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_Layer
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5293346278305067948, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_Name
+      value: SlimeMinion Variant
+      objectReference: {fileID: 0}
+    - target: {fileID: 5293346278305067948, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      propertyPath: m_Layer
+      value: 10
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 1233031995597909655, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+    - {fileID: 53669302465135882, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5293346278305067948, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3403053674519200620}
+    - targetCorrespondingSourceObject: {fileID: 5293346278305067948, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6304094535516114699}
+  m_SourcePrefab: {fileID: 100100000, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+--- !u!1 &4773601075045762762 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5293346278305067948, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+  m_PrefabInstance: {fileID: 813606202616640870}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3403053674519200620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4773601075045762762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 007499527ccd81d4e9cb00cfaac41d95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeController
+  contactDamage: 1
+  moveSpeed: 3
+  patrolMode: 0
+  chaseDistance: 2
+  chaseSpeedMultiplier: 1.35
+  invulnerabilityDuration: 0.5
+  blinkInterval: 0.08
+  backAndForthSettings:
+    isMovingRight: 1
+    detectionPoint: {fileID: 0}
+    wallCheckDistance: 0.2
+    floorCheckDistance: 0.5
+    whatIsGround:
+      serializedVersion: 2
+      m_Bits: 0
+    turnCooldown: 0.2
+  waypointSettings:
+    patrolPoints: []
+    currentWaypoint: 0
+    pointStopThreshold: 0.2
+  _minScaleRatio: 0.4
+  _separationDuration: 0.4
+  _separationCooldown: 0.65
+  _separationSpeed: 2.5
+--- !u!114 &6304094535516114699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4773601075045762762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f73e2f6fe4c777c4aaa41049bcf72352, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeMinion
+  scatterDuration: 1.2
+  rejoinSpeed: 3.5
+  rejoinDistance: 0.9
+  healAmount: 0.5
+--- !u!4 &7172628300090347243 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7548254974191893389, guid: a322f5dcafd9806409701a311eb309ca, type: 3}
+  m_PrefabInstance: {fileID: 813606202616640870}
+  m_PrefabAsset: {fileID: 0}
