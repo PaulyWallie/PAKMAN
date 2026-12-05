@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -271,8 +272,7 @@ public class EnemyController : MonoBehaviour
     }
 
     protected virtual bool CanDealContactDamage => !isInvulnerable;
-
-    protected virtual void OnCollisionEnter2D(Collision2D collision)
+    private void TryDealConctDamage(Collision2D collision)
     {
         if (isDead || !CanDealContactDamage) return;
         if (!collision.collider.CompareTag("Player")) return;
@@ -284,6 +284,16 @@ public class EnemyController : MonoBehaviour
 
         DamagePlayer();
     }
+
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
+    {
+       TryDealConctDamage(collision);
+    }
+    protected virtual void OnCollisionStay2D(Collision2D collision)
+    {
+        TryDealConctDamage(collision);
+    }
+
 
     public virtual void ResolveStomp(PlayerController player)
     {
@@ -325,6 +335,7 @@ public class EnemyController : MonoBehaviour
     private void DamagePlayer()
     {
         if (PlayerController.Instance != null && PlayerController.Instance.EncounterLocked) return;
+        if (PlayerHealthController.instance == null || PlayerHealthController.instance.IsInvincible) return;
 
         if (PlayerController.Instance != null)
             PlayerController.Instance.KnockBack(transform.position);

@@ -96,6 +96,7 @@ public class SlimeMinion : MonoBehaviour
         _hasRejoined = true;
 
         _boss.OnMinionRejoined(this, healAmount);
+        gameObject.SetActive(false);
         Destroy(gameObject);
     }
 

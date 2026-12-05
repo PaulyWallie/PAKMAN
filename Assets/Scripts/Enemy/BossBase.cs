@@ -76,7 +76,7 @@ public abstract class BossBase : EnemyController
         State = BossState.Hurt;
         if (rb != null) rb.linearVelocity = Vector2.zero;
 
-        health.TakeDamage(damage); // Triggers Die() automatically if health reaches 0
+       base.TakeDamage(damage); // Triggers Die() automatically if health reaches 0
 
         if (bossAudioSource != null && hurtClip != null)
             bossAudioSource.PlayOneShot(hurtClip);

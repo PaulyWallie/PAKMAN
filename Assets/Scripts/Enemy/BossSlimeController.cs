@@ -21,8 +21,10 @@ public class BossSlimeController : BossBase
     [SerializeField] private SlimeMinion minionPrefab;
     [SerializeField] private int minionsPerHit = 2;
     [SerializeField] private int maxActiveMinions = 4;
-    [SerializeField] private Vector2 launchVelocity = new Vector2(4.5f, 6f);
+    [SerializeField] private Vector2 launchSpeedXRange = new Vector2(3.5f, 6.5f);
+    [SerializeField] private Vector2 launchSpeedYRange = new Vector2(5f, 8.5f);
     [SerializeField] private Vector2 spawnOffset = new Vector2(0f, 0.5f);
+
 
     private int maxHealth;
     private float baseMoveSpeed;
@@ -68,17 +70,20 @@ public class BossSlimeController : BossBase
         {
             if (_activeMinions.Count >= maxActiveMinions) break;
 
-            float dirX = (i % 2 == 0) ? -1f : 1f;
+            // Pick a random left (-1) or right (1) direction and random arc speeds
+            float dirX = Random.value < 0.5f ? -1f : 1f;
+            float speedX = Random.Range(launchSpeedXRange.x, launchSpeedXRange.y);
+            float speedY = Random.Range(launchSpeedYRange.x, launchSpeedYRange.y);
+
             Vector3 spawnPos = transform.position + new Vector3(spawnOffset.x * dirX, spawnOffset.y, 0f);
-            Vector2 velocity = new Vector2(launchVelocity.x * dirX, launchVelocity.y);
+            Vector2 velocity = new Vector2(speedX * dirX, speedY);
 
             SlimeMinion minion = Instantiate(minionPrefab, spawnPos, Quaternion.identity);
             minion.Initialize(this, velocity, enemyCollider);
             _activeMinions.Add(minion);
         }
     }
-
-    public void OnMinionRejoined(SlimeMinion minion, float healAmount)
+public void OnMinionRejoined(SlimeMinion minion, float healAmount)
     {
         UnregisterMinion(minion);
 
