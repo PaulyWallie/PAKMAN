@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e69c5b7a6ed23c844839248f78d176a2
+guid: ce2522b9bb5d86c4ba542555a949e209
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -56,9 +56,9 @@ ScriptedImporter:
     filterMode: 0
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
-    wrapW: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
     normalMap: 0
     textureFormat: 0
     maxTextureSize: 0
@@ -84,7 +84,7 @@ ScriptedImporter:
     spritePadding: 0
     generateModelPrefab: 1
     generateAnimationClips: 1
-    addSortingGroup: 1
+    addSortingGroup: 0
     addShadowCasters: 0
     generateIndividualEvents: 1
     generateSpriteAtlas: 1
@@ -99,11 +99,11 @@ ScriptedImporter:
     spritePadding: 0
     generateModelPrefab: 1
     generateAnimationClips: 1
-    addSortingGroup: 1
+    addSortingGroup: 0
     addShadowCasters: 0
     generateIndividualEvents: 1
     generateSpriteAtlas: 1
-  platformSettingsDirtyTick: 639166987030285854
+  platformSettingsDirtyTick: 639323423663026959
   singleSpriteImportData:
   - name: 
     originalName: 
@@ -137,9 +137,9 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 256
-      height: 256
-    spriteID: 7c8b04baf39708e4b9c1e131c86b9a96
+      width: 320
+      height: 180
+    spriteID: efc06fa128706bd499eb1dce71aeb678
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -148,6 +148,90 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 4, y: 4}
+  - name: Stars
+    originalName: 
+    pivot: {x: 0.52313167, y: -2.5531917}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 392
+      width: 281
+      height: 47
+    spriteID: 17943631d3944fc45a2e9b14a776b439
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 392}
+  - name: OuterGlow
+    originalName: 
+    pivot: {x: -2.142857, y: -5.826087}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 332
+      y: 303
+      width: 21
+      height: 23
+    spriteID: c6d062503a86a5a4c9ff46648451c68b
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 332, y: 303}
+  - name: Moon
+    originalName: 
+    pivot: {x: -2.421053, y: -6.428571}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 361
+      y: 303
+      width: 19
+      height: 21
+    spriteID: d27dd058442202748a99d7756bfdb9ae
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 361, y: 303}
+  - name: Far Mountains
+    originalName: 
+    pivot: {x: 0.5, y: 0}
+    alignment: 9
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 4
+      y: 192
+      width: 320
+      height: 103
+    spriteID: 6cbae6b1be32d324dba0599d9e2b7ea3
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 4, y: 192}
   - name: Hills
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -157,10 +241,10 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 268
-      width: 256
-      height: 150
-    spriteID: e75098dfa0914e842bc4558f64e1d42b
+      y: 303
+      width: 320
+      height: 81
+    spriteID: 02c03eaba1a307a4d89dfe3ddf91f44c
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -168,7 +252,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 268}
+    uvTransform: {x: 4, y: 303}
   spriteSheetImportData: []
   tileSetImportData: []
   asepriteLayers:
@@ -190,14 +274,114 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 256
-        height: 256
-      spriteId: 7c8b04baf39708e4b9c1e131c86b9a96
+        width: 320
+        height: 180
+      spriteId: efc06fa128706bd499eb1dce71aeb678
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
     parentIndex: -1
   - layerIndex: 1
+    uuid:
+      value0: 2858758003
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Stars
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Stars
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 13
+        y: 120
+        width: 281
+        height: 47
+      spriteId: 17943631d3944fc45a2e9b14a776b439
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 2
+    uuid:
+      value0: 916610056
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: OuterGlow
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: OuterGlow
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 205
+        y: 134
+        width: 21
+        height: 23
+      spriteId: c6d062503a86a5a4c9ff46648451c68b
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 3
+    uuid:
+      value0: 1367191803
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Moon
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Moon
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 206
+        y: 135
+        width: 19
+        height: 21
+      spriteId: d27dd058442202748a99d7756bfdb9ae
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 4
+    uuid:
+      value0: 3344055449
+      value1: 0
+      value2: 0
+      value3: 0
+    guid: 0
+    name: Far Mountains
+    layerFlags: 3
+    layerType: 0
+    blendMode: 0
+    cells:
+    - name: Far Mountains
+      frameIndex: 0
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 320
+        height: 103
+      spriteId: 6cbae6b1be32d324dba0599d9e2b7ea3
+    linkedCells: []
+    tileCells: []
+    tileSetIndex: 0
+    parentIndex: -1
+  - layerIndex: 5
     uuid:
       value0: 2435262482
       value1: 0
@@ -215,9 +399,9 @@ ScriptedImporter:
       cellRect:
         x: 0
         y: 0
-        width: 256
-        height: 150
-      spriteId: e75098dfa0914e842bc4558f64e1d42b
+        width: 320
+        height: 81
+      spriteId: 02c03eaba1a307a4d89dfe3ddf91f44c
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
@@ -248,7 +432,19 @@ ScriptedImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     androidETC2FallbackOverride: 0
+  - name: WebGL
+    overridden: 0
+    ignorePlatformSupport: 0
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    androidETC2FallbackOverride: 0
   generatePhysicsShape: 0
   secondarySpriteTextures: []
   previousTextureSize: {x: 512, y: 512}
-  canvasSize: {x: 256, y: 256}
+  canvasSize: {x: 320, y: 180}
