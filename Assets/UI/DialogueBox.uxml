@@ -1,11 +1,12 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="dialogue-root" style="flex-grow: 1; justify-content: flex-end; align-items: center; padding-bottom: 24px; display: none;">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Assets/UI/Styles/PAKMAN_Styles.uss?fileID=7433441132597879392&amp;guid=e1804f74f0b64284fbd7d92ed0db2a32&amp;type=3#PAKMAN_Styles"/>
+    <ui:VisualElement name="dialogue-root" style="flex-grow: 1; justify-content: flex-end; align-items: center; padding-bottom: 24px; display: flex;">
         <ui:VisualElement name="dialogue-box" style="width: 80%; max-width: 800px; min-height: 130px; background-color: rgba(16, 19, 38, 0.94); border-width: 2px; border-color: rgb(90, 110, 150); border-radius: 6px; padding: 16px 20px; flex-direction: row; align-items: center;">
-            <ui:VisualElement name="portrait-image" style="width: 80px; height: 80px; margin-right: 16px; background-color: rgba(255, 255, 255, 0.05); display: none;" />
+            <ui:VisualElement name="portrait-image" style="width: 80px; height: 80px; margin-right: 16px; background-color: rgba(255, 255, 255, 0.05); display: none;"/>
             <ui:VisualElement style="flex-grow: 1; justify-content: space-between; height: 100%;">
-                <ui:Label name="speaker-label" text="Speaker" style="color: rgb(194, 205, 224); -unity-font-style: bold; font-size: 18px; margin-bottom: 6px;" />
-                <ui:Label name="body-label" text="Dialogue text appears here..." style="color: rgb(235, 240, 250); font-size: 16px; white-space: normal; flex-grow: 1;" />
-                <ui:Label name="prompt-label" text="[Space / Click] Next   •   [Esc] Skip All" style="color: rgb(130, 145, 175); font-size: 12px; align-self: flex-end; margin-top: 8px;" />
+                <ui:Label name="speaker-label" text="Speaker" style="color: rgb(194, 205, 224); -unity-font-style: bold; font-size: 18px; margin-bottom: 6px;"/>
+                <ui:Label name="body-label" text="Dialogue text appears here..." style="color: rgb(235, 240, 250); font-size: 16px; white-space: normal; flex-grow: 1;"/>
+                <ui:Label name="prompt-label" text="[Space / Click] Next   •   [Esc] Skip All" style="color: rgb(130, 145, 175); font-size: 12px; align-self: flex-end; margin-top: 8px;"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

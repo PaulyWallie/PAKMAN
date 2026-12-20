@@ -3,43 +3,53 @@ using UnityEngine.UIElements;
 
 public class UITKController : MonoBehaviour
 {
-    public static UITKController instance;
+    public static UITKController Instance { get; private set; }
 
     [Header("Panel Renderers")]
     [SerializeField] private PanelRenderer _hudRenderer;
     [SerializeField] private PanelRenderer _pauseRenderer;
     [SerializeField] private PanelRenderer _gameOverRenderer;
-    [Header("HUD Icons")]
-    [SerializeField] private Sprite _playerIcon;
-    [SerializeField] private Sprite _heartIcon;
-    [SerializeField] private Sprite _coinIcon;
-    [SerializeField] private Sprite _levelSkullIcon;
+    [SerializeField] private PanelRenderer _dialogueBoxRenderer;
 
-    private Label coinLabel, skullLabel, livesLabel;
-    private VisualElement _pauseRoot, _gameOverRoot;
-    private VisualElement[] hearts;
+    private Label _coinLabel;
+    private Label _skullLabel;
+    private Label _livesLabel;
+    private VisualElement _pauseRoot;
+    private VisualElement _gameOverRoot;
+    private VisualElement _dialogueBoxRoot;
+    private VisualElement[] _hearts;
     private PauseScreen _pauseScreen;
     private GameOver _gameOver;
     private Button _resumeButton, _pauseLevelButton, _pauseQuitButton;
     private Button _restartButton, _gameLevelButton, _gameQuitButton;
-    private bool _pauseVisible, _gameOverVisible;
+    private bool _pauseVisible, _gameOverVisible, _dialogueVisible;
+
+    public PanelRenderer DialogueBoxRenderer => _dialogueBoxRenderer;
+    public VisualElement DialogueBoxRoot => _dialogueBoxRoot;
 
     private void Awake()
     {
-        if (instance == null) instance = this;
-        else Destroy(gameObject);
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
         _pauseScreen = GetComponent<PauseScreen>();
         _gameOver = GetComponent<GameOver>();
     }
 
     private void OnEnable()
     {
-
         if (_hudRenderer != null) _hudRenderer.RegisterUIReloadCallback(OnHUDReload);
         if (_pauseRenderer != null) _pauseRenderer.RegisterUIReloadCallback(OnPauseReload);
         if (_gameOverRenderer != null) _gameOverRenderer.RegisterUIReloadCallback(OnGameOverReload);
+        if (_dialogueBoxRenderer != null) _dialogueBoxRenderer.RegisterUIReloadCallback(OnDialogueBoxReload);
+
         if (_pauseRenderer != null) _pauseRenderer.gameObject.SetActive(true);
         if (_gameOverRenderer != null) _gameOverRenderer.gameObject.SetActive(true);
+        if (_dialogueBoxRenderer != null) _dialogueBoxRenderer.gameObject.SetActive(true);
     }
 
     private void OnDisable()
@@ -47,36 +57,42 @@ public class UITKController : MonoBehaviour
         if (_hudRenderer != null) _hudRenderer.UnregisterUIReloadCallback(OnHUDReload);
         if (_pauseRenderer != null) _pauseRenderer.UnregisterUIReloadCallback(OnPauseReload);
         if (_gameOverRenderer != null) _gameOverRenderer.UnregisterUIReloadCallback(OnGameOverReload);
+        if (_dialogueBoxRenderer != null) _dialogueBoxRenderer.UnregisterUIReloadCallback(OnDialogueBoxReload);
+
         UnbindPause();
         UnbindGameOver();
-        coinLabel = skullLabel = livesLabel = null;
-        hearts = null;
+        _coinLabel = null;
+        _skullLabel = null;
+        _livesLabel = null;
+        _hearts = null;
+        _pauseRoot = null;
+        _gameOverRoot = null;
+        _dialogueBoxRoot = null;
     }
 
     private void OnDestroy()
     {
-        if (instance == this) instance = null;
+        if (Instance == this) Instance = null;
     }
 
     private void OnHUDReload(PanelRenderer renderer, VisualElement root)
     {
-        coinLabel = root?.Q<Label>("coinLabel");
-        skullLabel = root?.Q<Label>("skullLabel");
-        livesLabel = root?.Q<Label>("livesLabel");
-        if (root == null) { hearts = null; return; }
-        SetIcon(root, "playerLivesIcon", _playerIcon);
-        SetIcon(root, "coinIcon", _coinIcon);
-        SetIcon(root, "levelSkullIcon", _levelSkullIcon);
-        hearts = new[] { root.Q<VisualElement>("heart1"), root.Q<VisualElement>("heart2"), root.Q<VisualElement>("heart3") };
-        foreach (var heart in hearts)
-            if (heart != null) heart.Query<Image>().ForEach(image => image.sprite = _heartIcon);
-        UpdateStats();
-    }
+        _coinLabel = root?.Q<Label>("coinLabel");
+        _skullLabel = root?.Q<Label>("skullLabel");
+        _livesLabel = root?.Q<Label>("livesLabel");
+        if (root == null)
+        {
+            _hearts = null;
+            return;
+        }
 
-    private static void SetIcon(VisualElement root, string name, Sprite sprite)
-    {
-        var image = root.Q<Image>(name);
-        if (image != null) image.sprite = sprite;
+        _hearts = new[]
+        {
+            root.Q<VisualElement>("heart1"),
+            root.Q<VisualElement>("heart2"),
+            root.Q<VisualElement>("heart3")
+        };
+        UpdateStats();
     }
 
     private void OnPauseReload(PanelRenderer renderer, VisualElement root)
@@ -107,6 +123,20 @@ public class UITKController : MonoBehaviour
         if (_gameQuitButton != null) _gameQuitButton.clicked += GameQuit;
     }
 
+    private void OnDialogueBoxReload(PanelRenderer renderer, VisualElement root)
+    {
+        _dialogueBoxRoot = root;
+        if (root == null) return;
+
+        // Supports either your existing "menu-hidden" USS class or direct DisplayStyle toggling
+        root.EnableInClassList("menu-hidden", !_dialogueVisible);
+        var dialogueRoot = root.Q<VisualElement>("dialogue-root");
+        if (dialogueRoot != null)
+        {
+            dialogueRoot.style.display = _dialogueVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+    }
+
     private void UnbindPause()
     {
         if (_resumeButton != null) _resumeButton.clicked -= Resume;
@@ -134,22 +164,45 @@ public class UITKController : MonoBehaviour
 
     private void UpdateStats()
     {
-        if (coinLabel != null) coinLabel.text = $"{(LevelStats.instance != null ? LevelStats.instance.coinsCollected : 0)}";
+        if (_coinLabel != null)
+        {
+            _coinLabel.text = LevelStats.instance != null
+                ? LevelStats.instance.coinsCollected.ToString()
+                : "0";
+        }
+
         var manager = LevelManager.Instance;
-        if (skullLabel != null) skullLabel.text = manager != null ? $"{manager.CollectedLevelSkulls} / {manager.TotalLevelSkulls}" : "0 / 0";
-        if (livesLabel != null && manager != null) livesLabel.text = $"× {manager.CurrentLives}";
-        if (PlayerHealthController.instance != null) UpdateHearts(PlayerHealthController.instance.currentHealth);
+        if (_skullLabel != null)
+        {
+            _skullLabel.text = manager != null
+                ? $"{manager.CollectedLevelSkulls} / {manager.TotalLevelSkulls}"
+                : "0 / 0";
+        }
+
+        if (_livesLabel != null)
+        {
+            _livesLabel.text = manager != null
+                ? $"× {manager.CurrentLives}"
+                : "× 0";
+        }
+
+        if (PlayerHealthController.instance != null)
+        {
+            UpdateHearts(PlayerHealthController.instance.currentHealth);
+        }
     }
 
     public void UpdateHearts(int currentHealth)
     {
-        if (hearts == null) return;
-        for (int i = 0; i < hearts.Length; i++)
+        if (_hearts == null) return;
+
+        for (int i = 0; i < _hearts.Length; i++)
         {
-            if (hearts[i] == null) continue;
+            if (_hearts[i] == null) continue;
+
             int units = Mathf.Clamp(currentHealth - i * 2, 0, 2);
-            hearts[i].EnableInClassList("heart-half", units == 1);
-            hearts[i].EnableInClassList("heart-empty", units == 0);
+            _hearts[i].EnableInClassList("heart-half", units == 1);
+            _hearts[i].EnableInClassList("heart-empty", units == 0);
         }
     }
 
@@ -163,5 +216,19 @@ public class UITKController : MonoBehaviour
     {
         _gameOverVisible = show;
         _gameOverRoot?.EnableInClassList("menu-hidden", !show);
+    }
+
+    public void ShowDialogueBox(bool show)
+    {
+        _dialogueVisible = show;
+        if (_dialogueBoxRoot != null)
+        {
+            _dialogueBoxRoot.EnableInClassList("menu-hidden", !show);
+            var dialogueRoot = _dialogueBoxRoot.Q<VisualElement>("dialogue-root");
+            if (dialogueRoot != null)
+            {
+                dialogueRoot.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
     }
 }

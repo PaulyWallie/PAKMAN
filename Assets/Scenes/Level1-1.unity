@@ -1128,6 +1128,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 928987131363331064, guid: aed16d16a7230d04fb6a00062175ff73, type: 3}
+      propertyPath: _dialogueBoxRenderer
+      value: 
+      objectReference: {fileID: 1880390757}
     - target: {fileID: 1210419730044945208, guid: aed16d16a7230d04fb6a00062175ff73, type: 3}
       propertyPath: m_IsActive
       value: 0

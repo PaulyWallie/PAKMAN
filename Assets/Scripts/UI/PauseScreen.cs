@@ -45,8 +45,8 @@ public class PauseScreen : MonoBehaviour
     {
         Time.timeScale = 0;
 
-        if (UITKController.instance != null)
-            UITKController.instance.ShowPauseMenu(true);
+        if (UITKController.Instance != null)
+            UITKController.Instance.ShowPauseMenu(true);
         else
             thePauseScreen.SetActive(true);
        // thePlayer.canMove = false;
@@ -57,8 +57,8 @@ public class PauseScreen : MonoBehaviour
     {
         Time.timeScale = 1;
 
-        if (UITKController.instance != null)
-            UITKController.instance.ShowPauseMenu(false);
+        if (UITKController.Instance != null)
+            UITKController.Instance.ShowPauseMenu(false);
         else
             thePauseScreen.SetActive(false);
         //thePlayer.canMove = true;

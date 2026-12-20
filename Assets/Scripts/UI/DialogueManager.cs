@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,10 +6,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using UnityEngine.UIElements;
 
-[RequireComponent(typeof(PanelRenderer))]
 public class DialogueManager : MonoBehaviour
 {
     public static DialogueManager Instance { get; private set; }
+
+    [Header("Panel Renderer")]
+    [SerializeField] private PanelRenderer _dialogueBoxRenderer;
 
     [Header("Settings")]
     [SerializeField] private float charactersPerSecond = 35f;
@@ -20,7 +21,6 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private DialogueData playOnStartDialogue;
 
     [Header("Optional Timeline Integration")]
-    [Tooltip("If assigned, pauses this Timeline while dialogue is open and resumes when finished.")]
     [SerializeField] private PlayableDirector linkedTimeline;
 
     [Header("Events")]
@@ -49,17 +49,40 @@ public class DialogueManager : MonoBehaviour
             return;
         }
         Instance = this;
+    }
 
-        var uiDoc = GetComponent<UIDocument>();
-        var docRoot = uiDoc.rootVisualElement;
+    private void OnEnable()
+    {
+        if (_dialogueBoxRenderer == null && UITKController.Instance != null)
+            _dialogueBoxRenderer = UITKController.Instance.DialogueBoxRenderer;
 
-        _root = docRoot.Q<VisualElement>("dialogue-root");
-        _box = docRoot.Q<VisualElement>("dialogue-box");
-        _portrait = docRoot.Q<VisualElement>("portrait-image");
-        _speakerLabel = docRoot.Q<Label>("speaker-label");
-        _bodyLabel = docRoot.Q<Label>("body-label");
+        if (_dialogueBoxRenderer != null)
+            _dialogueBoxRenderer.RegisterUIReloadCallback(OnDialogueReload);
+    }
 
-        if (_root != null) _root.style.display = DisplayStyle.None;
+    private void OnDisable()
+    {
+        if (_dialogueBoxRenderer != null)
+            _dialogueBoxRenderer.UnregisterUIReloadCallback(OnDialogueReload);
+
+        _root = null;
+        _box = null;
+        _portrait = null;
+        _speakerLabel = null;
+        _bodyLabel = null;
+    }
+
+    private void OnDialogueReload(PanelRenderer renderer, VisualElement root)
+    {
+        if (root == null) return;
+
+        _root = root.Q<VisualElement>("dialogue-root") ?? root;
+        _box = root.Q<VisualElement>("dialogue-box");
+        _portrait = root.Q<VisualElement>("portrait-image");
+        _speakerLabel = root.Q<Label>("speaker-label");
+        _bodyLabel = root.Q<Label>("body-label");
+
+        SetVisible(_isOpen);
     }
 
     private void Start()
@@ -80,27 +103,18 @@ public class DialogueManager : MonoBehaviour
         bool skipAllPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
         if (skipAllPressed)
-        {
             SkipAll();
-        }
         else if (advancePressed)
-        {
             AdvanceOrCompleteLine();
-        }
     }
 
-    /// <summary>
-    /// Can be called from code, a trigger zone, or a Timeline Signal Receiver.
-    /// </summary>
     public void StartDialogue(DialogueData data)
     {
         if (data == null || data.lines == null || data.lines.Count == 0) return;
 
         _lineQueue.Clear();
         foreach (var line in data.lines)
-        {
             _lineQueue.Enqueue(line);
-        }
 
         if (_box != null)
         {
@@ -112,17 +126,13 @@ public class DialogueManager : MonoBehaviour
         }
 
         _isOpen = true;
-        if (_root != null) _root.style.display = DisplayStyle.Flex;
+        SetVisible(true);
 
         if (lockPlayerDuringDialogue && PlayerController.Instance != null)
-        {
             PlayerController.Instance.SetEncounterLocked(true);
-        }
 
         if (linkedTimeline != null && linkedTimeline.state == PlayState.Playing)
-        {
             linkedTimeline.Pause();
-        }
 
         OnDialogueStarted?.Invoke();
         DisplayNextLine();
@@ -134,9 +144,8 @@ public class DialogueManager : MonoBehaviour
 
         if (_isTyping)
         {
-            // Finish typing the current sentence immediately
             if (_typingRoutine != null) StopCoroutine(_typingRoutine);
-            _bodyLabel.text = _currentFullSentence;
+            if (_bodyLabel != null) _bodyLabel.text = _currentFullSentence;
             _isTyping = false;
         }
         else
@@ -163,7 +172,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         DialogueData.DialogueLine nextLine = _lineQueue.Dequeue();
-        _speakerLabel.text = nextLine.speakerName;
+        if (_speakerLabel != null) _speakerLabel.text = nextLine.speakerName;
         _currentFullSentence = nextLine.sentence;
 
         if (_portrait != null)
@@ -186,12 +195,12 @@ public class DialogueManager : MonoBehaviour
     private IEnumerator TypeSentenceRoutine(string sentence)
     {
         _isTyping = true;
-        _bodyLabel.text = string.Empty;
+        if (_bodyLabel != null) _bodyLabel.text = string.Empty;
 
         float delay = 1f / Mathf.Max(1f, charactersPerSecond);
         for (int i = 0; i < sentence.Length; i++)
         {
-            _bodyLabel.text += sentence[i];
+            if (_bodyLabel != null) _bodyLabel.text += sentence[i];
             yield return new WaitForSeconds(delay);
         }
 
@@ -202,19 +211,23 @@ public class DialogueManager : MonoBehaviour
     {
         _isOpen = false;
         _isTyping = false;
-
-        if (_root != null) _root.style.display = DisplayStyle.None;
+        SetVisible(false);
 
         if (lockPlayerDuringDialogue && PlayerController.Instance != null)
-        {
             PlayerController.Instance.SetEncounterLocked(false);
-        }
 
         if (linkedTimeline != null && linkedTimeline.state == PlayState.Paused)
-        {
             linkedTimeline.Resume();
-        }
 
         OnDialogueFinished?.Invoke();
+    }
+
+    private void SetVisible(bool visible)
+    {
+        if (UITKController.Instance != null)
+            UITKController.Instance.ShowDialogueBox(visible);
+
+        if (_root != null)
+            _root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
     }
 }

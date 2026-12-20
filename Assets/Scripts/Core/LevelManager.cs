@@ -75,7 +75,7 @@ public class LevelManager : MonoBehaviour
             isGameOver = true;
             PlayerController.Instance.stopInput = true;
             PlayerController.Instance.gameObject.SetActive(false);
-            if (UITKController.instance != null) UITKController.instance.ShowGameOver(true);
+            if (UITKController.Instance != null) UITKController.Instance.ShowGameOver(true);
             return;
         }
         isRespawning = true;

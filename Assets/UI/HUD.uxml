@@ -1,22 +1,42 @@
-<!--
-2026-11-24 AI-Tag
-This was created with the help of Assistant, a Unity Artificial Intelligence product.
--->
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:Style src="Styles/PAKMAN_Styles.uss" />
-    <ui:VisualElement class="hud-overlay-root" picking-mode="Ignore">
-        <ui:VisualElement name="hudRoot" class="hud-root" picking-mode="Ignore">
-            <ui:VisualElement name="topBar" class="hud-top-bar" picking-mode="Ignore">
-                <ui:VisualElement name="coinCounter" class="hud-counter" picking-mode="Ignore"><ui:Image name="coinIcon" class="hud-counter-icon" picking-mode="Ignore" /><ui:Label name="coinLabel" text="0" class="hud-label" picking-mode="Ignore" /></ui:VisualElement>
-                <ui:VisualElement name="levelSkullCounter" class="hud-counter" picking-mode="Ignore"><ui:Image name="levelSkullIcon" class="hud-counter-icon" picking-mode="Ignore" /><ui:Label name="skullLabel" text="0 / 0" class="hud-label" picking-mode="Ignore" /></ui:VisualElement>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" authoring-id="-561680272" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/PAKMAN_Styles.uss?fileID=7433441132597879392&amp;guid=e1804f74f0b64284fbd7d92ed0db2a32&amp;type=3#PAKMAN_Styles"/>
+    <ui:VisualElement picking-mode="Ignore" class="hud-overlay-root">
+        <ui:VisualElement name="hudRoot" picking-mode="Ignore" class="hud-root">
+            <ui:VisualElement name="topBar" picking-mode="Ignore" class="hud-top-bar">
+                <ui:VisualElement name="coinCounter" picking-mode="Ignore" class="hud-counter">
+                    <ui:Image name="coinIcon" picking-mode="Ignore" class="hud-counter-icon" style="background-image: url(&quot;project://database/Assets/Art/Sprites/Items/simple-items-Sheet.png?fileID=21300002&amp;guid=04b145a19bcfcdf4b8513e9731128f58&amp;type=3#simple-items-Sheet_1&quot;);"/>
+                    <ui:Label name="coinLabel" text="0" picking-mode="Ignore" class="hud-label"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="levelSkullCounter" picking-mode="Ignore" class="hud-counter">
+                    <ui:Image name="levelSkullIcon" picking-mode="Ignore" class="hud-counter-icon" style="background-image: url(&quot;project://database/Assets/Art/Sprites/Items/simple-items-Sheet.png?fileID=21300028&amp;guid=04b145a19bcfcdf4b8513e9731128f58&amp;type=3#simple-items-Sheet_14&quot;);"/>
+                    <ui:Label name="skullLabel" text="0 / 0" picking-mode="Ignore" class="hud-label"/>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="heartContainer" class="heart-container" picking-mode="Ignore">
-                <ui:VisualElement name="heart1" class="heart-slot" picking-mode="Ignore"><ui:Image class="heart-image heart-depleted" picking-mode="Ignore" /><ui:VisualElement class="heart-fill" picking-mode="Ignore"><ui:Image class="heart-image" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement>
-                <ui:VisualElement name="heart2" class="heart-slot" picking-mode="Ignore"><ui:Image class="heart-image heart-depleted" picking-mode="Ignore" /><ui:VisualElement class="heart-fill" picking-mode="Ignore"><ui:Image class="heart-image" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement>
-                <ui:VisualElement name="heart3" class="heart-slot" picking-mode="Ignore"><ui:Image class="heart-image heart-depleted" picking-mode="Ignore" /><ui:VisualElement class="heart-fill" picking-mode="Ignore"><ui:Image class="heart-image" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement>
+            <ui:VisualElement name="heartContainer" picking-mode="Ignore" class="heart-container">
+                <ui:VisualElement name="heart1" picking-mode="Ignore" class="heart-slot">
+                    <ui:Image picking-mode="Ignore" class="heart-image heart-depleted" style="background-image: url(&quot;project://database/Assets/Art/Sprites/Items/simple-items-Sheet.png?fileID=21300018&amp;guid=04b145a19bcfcdf4b8513e9731128f58&amp;type=3#simple-items-Sheet_9&quot;);"/>
+                    <ui:VisualElement picking-mode="Ignore" class="heart-fill">
+                        <ui:Image picking-mode="Ignore" class="heart-image"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="heart2" picking-mode="Ignore" class="heart-slot">
+                    <ui:Image picking-mode="Ignore" class="heart-image heart-depleted" style="background-image: url(&quot;project://database/Assets/Art/Sprites/Items/simple-items-Sheet.png?fileID=21300018&amp;guid=04b145a19bcfcdf4b8513e9731128f58&amp;type=3#simple-items-Sheet_9&quot;);"/>
+                    <ui:VisualElement picking-mode="Ignore" class="heart-fill">
+                        <ui:Image picking-mode="Ignore" class="heart-image"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="heart3" picking-mode="Ignore" class="heart-slot" style="background-image: url(&quot;project://database/Assets/Art/Sprites/Items/simple-items-Sheet.png?fileID=21300018&amp;guid=04b145a19bcfcdf4b8513e9731128f58&amp;type=3#simple-items-Sheet_9&quot;);">
+                    <ui:Image picking-mode="Ignore" class="heart-image heart-depleted"/>
+                    <ui:VisualElement picking-mode="Ignore" class="heart-fill">
+                        <ui:Image picking-mode="Ignore" class="heart-image"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="livesContainer" class="lives-container" picking-mode="Ignore"><ui:Image name="playerLivesIcon" class="player-lives-icon" picking-mode="Ignore" /><ui:Label name="livesLabel" text="× 3" class="hud-label" picking-mode="Ignore" /></ui:VisualElement>
+            <ui:VisualElement name="livesContainer" picking-mode="Ignore" class="lives-container">
+                <ui:Image name="playerLivesIcon" picking-mode="Ignore" class="player-lives-icon"/>
+                <ui:Label name="livesLabel" text="× 3" picking-mode="Ignore" class="hud-label"/>
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="upgradePopupLayer" class="upgrade-popup-layer" picking-mode="Ignore"><ui:Label name="upgradeUnlockedLabel" text="Upgrade unlocked" class="upgrade-popup upgrade-popup-hidden" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement name="upgradePopupLayer" picking-mode="Ignore" class="upgrade-popup-layer"/>
     </ui:VisualElement>
 </ui:UXML>

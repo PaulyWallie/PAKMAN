@@ -74,6 +74,7 @@
     <Compile Include="Assets\Scripts\Interactables\CheckpointController.cs" />
     <Compile Include="Assets\Scripts\Core\DamagePlayer.cs" />
     <Compile Include="Assets\Scripts\Environment\DestroyOverTime.cs" />
+    <Compile Include="Assets\Scripts\UI\DialogueManager.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAudioHandler.cs" />
     <Compile Include="Assets\Scripts\Audio\AudioManager.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAnimationHandler.cs" />
@@ -86,7 +87,6 @@
     <Compile Include="Assets\Scripts\UI\FadeIn.cs" />
     <Compile Include="Assets\Scripts\Enemy\BossSlimeController.cs" />
     <Compile Include="Assets\Scripts\Environment\MovingObject.cs" />
-    <Compile Include="Assets\Scripts\Core\DialogueManager.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerHealthController.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerInputHandler.cs" />
     <Compile Include="Assets\Scripts\Enemy\SlimeController.cs" />
