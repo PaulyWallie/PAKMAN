@@ -1,11 +1,7 @@
-/*
-2026-06-10 AI-Tag
-This was created with the help of Assistant, a Unity Artificial Intelligence product.
-*/
 :root {
-    --primary-color: #ffffff;
-    --secondary-color: #cccccc;
-    --accent-color: #ffcc00;
+    --primary-color: rgb(255, 255, 255);
+    --secondary-color: rgb(204, 204, 204);
+    --accent-color: rgb(255, 204, 0);
     --font-size-large: 64px;
     --font-size-medium: 32px;
     --font-size-small: 24px;
@@ -19,8 +15,16 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
     align-items: center;
 }
 
+.hud-overlay-root {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+}
+
 .hud-root {
     flex-grow: 1;
+    width: 100%;
+    height: 100%;
     padding: 20px;
 }
 
@@ -73,9 +77,9 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
 .menu-button {
     width: 300px;
     height: 60px;
-    background-color: #333333;
+    background-color: rgb(51, 51, 51);
     border-width: 2px;
-    border-color: #ffffff;
+    border-color: rgb(255, 255, 255);
     color: white;
     font-size: var(--font-size-small);
     margin-bottom: 15px;
@@ -83,7 +87,7 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
 }
 
 .menu-button:hover {
-    background-color: #555555;
+    background-color: rgb(85, 85, 85);
     scale: 1.05;
 }
 
@@ -92,43 +96,19 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
     color: black;
 }
 
-.hud-overlay-root {
-    flex-grow: 1;
-}
 
-.upgrade-popup-layer {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-}
-
-.upgrade-popup {
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: var(--accent-color);
-    background-color: rgba(0, 0, 0, 0.75);
-    font-size: var(--font-size-small);
-    -unity-font-style: bold;
-    padding: 4px 8px;
-    margin: 0;
-    white-space: nowrap;
-}
-
-.upgrade-popup-hidden {
-    visibility: hidden;
-}
 
 .lives-container {
     flex-direction: row;
     align-items: center;
     align-self: flex-start;
     margin-top: auto;
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
 }
 
-.player-lives-icon{
+.player-lives-icon {
     width: 24px;
     height: 48px;
     margin-right: 8px;
@@ -150,10 +130,6 @@ This was created with the help of Assistant, a Unity Artificial Intelligence pro
     position: absolute;
     width: 40px;
     height: 40px;
-}
-
-.heart-depleted {
-    opacity: 0.25;
 }
 
 .heart-fill {

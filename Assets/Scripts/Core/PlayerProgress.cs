@@ -2,6 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum AbilityType
+{
+    DoubleJump,
+    Dash,
+    WallCling,
+    WallJump,
+    Glide
+}
+
 [Serializable]
 public class PlayerProgressData
 {
@@ -31,8 +40,12 @@ public static class PlayerProgress
 
     public static int UpgradeSkulls => Data.upgradeSkulls;
     public static bool DoubleJumpUnlocked => UpgradeSkulls >= 1;
+    public static bool DashUnlocked => UpgradeSkulls >= 2;
+    public static bool WallClingUnlocked => UpgradeSkulls >= 3;
+    public static bool WallJumpUnlocked => UpgradeSkulls >= 4;
+    public static bool GlideUnlocked => UpgradeSkulls >= 5;
 
-    public static event Action AbilityUnlocked;
+    public static event Action<AbilityType> AbilityUnlocked;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ClearCache()
@@ -41,23 +54,35 @@ public static class PlayerProgress
         AbilityUnlocked = null;
     }
 
-   /* public static void ResetUpgrades(bool save = true)
-    {
-        PlayerPrefs.DeleteKey(SaveKey);
-        _data = null;
-        if (save) PlayerPrefs.Save();
-    }*/
-
     public static bool IsCollected(string id) => Data.collectedUpgradeSkullIds.Contains(id);
 
     public static bool CollectUpgradeSkull(string id)
     {
         if (string.IsNullOrWhiteSpace(id) || IsCollected(id)) return false;
-        bool wasUnlocked = DoubleJumpUnlocked;
+
         Data.collectedUpgradeSkullIds.Add(id);
         Data.upgradeSkulls++;
         Save();
-        if (!wasUnlocked && DoubleJumpUnlocked) AbilityUnlocked?.Invoke();
+
+        switch (Data.upgradeSkulls)
+        {
+            case 1:
+                AbilityUnlocked?.Invoke(AbilityType.DoubleJump);
+                break;
+            case 2:
+                AbilityUnlocked?.Invoke(AbilityType.Dash);
+                break;
+            case 3:
+                AbilityUnlocked?.Invoke(AbilityType.WallCling);
+                break;
+            case 4:
+                AbilityUnlocked?.Invoke(AbilityType.WallJump);
+                break;
+            case 5:
+                AbilityUnlocked?.Invoke(AbilityType.Glide);
+                break;
+        }
+
         return true;
     }
 
